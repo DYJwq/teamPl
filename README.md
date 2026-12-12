@@ -27,4 +27,11 @@ node server.js
 > [!TIP]
 > 初次启动`server.js`时,就会生成`uploads`,`data`,`avatars`目录
 
+执行:
+```cmd
+ipconfig
+```
+可以获取内网IP,其他人即可连接上
+
 剩余可以再看看(先体验)
+
