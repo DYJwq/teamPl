@@ -1,0 +1,27 @@
+<% locals.pageTitle = '注册'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <div class="card auth-card">
+    <h1>注册账号</h1>
+    <p class="muted">仅需账号名称、密码与邀请码</p>
+    <form method="post" action="/register">
+      <div class="field">
+        <label for="username">账号名称</label>
+        <input id="username" name="username" required minlength="2" maxlength="32" placeholder="2-32 位字母 / 数字 / 下划线 / 连字符 / 中文" />
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" required minlength="6" placeholder="至少 6 位" />
+      </div>
+      <div class="field">
+        <label for="invite">邀请码</label>
+        <input id="invite" name="invite" required placeholder="请输入邀请码" />
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">注册</button>
+    </form>
+    <p class="muted center">已有账号？<a href="/login">去登录</a></p>
+  </div>
+</main>
+<%- include('partials/footer') %>

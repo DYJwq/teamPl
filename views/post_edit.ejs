@@ -1,0 +1,51 @@
+<% locals.pageTitle = '编辑帖子'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <div class="card">
+    <h1>编辑帖子</h1>
+    <form method="post" action="/posts/<%= post.id %>/edit">
+      <div class="field">
+        <label for="title">标题</label>
+        <input id="title" name="title" required maxlength="120" value="<%= post.title %>" />
+      </div>
+      <div class="field">
+        <label>标签（可多选）</label>
+        <%- include('partials/tag_picker', { tags: tags, selectedIds: (post.tags || []).map(function(t){ return t.id; }) }) %>
+      </div>
+      <details class="poll-editor" <%= post.poll ? 'open' : '' %>>
+        <summary>📊 投票<%= post.poll ? '（已启用）' : '（可选）' %></summary>
+        <div class="field">
+          <label for="poll_question">投票问题</label>
+          <input id="poll_question" name="poll_question" maxlength="100" value="<%= post.poll ? post.poll.question : '' %>" placeholder="留空则不启用投票" />
+        </div>
+        <div class="field">
+          <label>选项（至少 2 个，最多 20 个；移除已有选项会同时清除其票数）</label>
+          <div class="poll-options-editor">
+            <% (post.poll ? post.poll.options : []).forEach(function(o){ %>
+              <div class="poll-option-row"><input name="poll_options" maxlength="60" value="<%= o.label %>" /><input type="hidden" name="poll_option_ids" value="<%= o.id %>" /><button type="button" class="btn btn-ghost btn-sm poll-remove" data-poll-remove="1">移除</button></div>
+            <% }) %>
+            <% if (!post.poll || post.poll.options.length < 2) { %>
+              <div class="poll-option-row"><input name="poll_options" maxlength="60" placeholder="选项 1" /><input type="hidden" name="poll_option_ids" value="" /><button type="button" class="btn btn-ghost btn-sm poll-remove" data-poll-remove="1">移除</button></div>
+              <div class="poll-option-row"><input name="poll_options" maxlength="60" placeholder="选项 2" /><input type="hidden" name="poll_option_ids" value="" /><button type="button" class="btn btn-ghost btn-sm poll-remove" data-poll-remove="1">移除</button></div>
+            <% } %>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" data-poll-add>＋ 添加选项</button>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" name="poll_multiple" value="1" <%= post.poll && post.poll.multiple ? 'checked' : '' %> /> 允许多选</label>
+        </div>
+      </details>
+      <div class="field">
+        <label for="content">正文（支持 Markdown、LaTeX 与代码语法高亮）</label>
+        <textarea id="content" name="content" rows="14" required class="md-editor-src"><%= post.content %></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">保存</button>
+        <a class="btn btn-ghost" href="/posts/<%= post.id %>">取消</a>
+      </div>
+    </form>
+  </div>
+</main>
+<%- include('partials/footer') %>

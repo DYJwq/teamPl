@@ -1,0 +1,87 @@
+<% locals.pageTitle = '首页'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+
+  <% if (announcements && announcements.length) { %>
+    <div class="announce-bar">
+      <div class="announce-bar-head">📢 团队公告</div>
+      <ul class="announce-list">
+        <% announcements.forEach(function(a){ %>
+          <li class="announce-item">
+            <div class="announce-line">
+              <% if (a.pinned) { %><span class="badge badge-super">置顶</span><% } %>
+              <a href="/announcements/<%= a.id %>"><%= a.title %></a>
+            </div>
+            <% if (a.excerpt) { %><div class="announce-excerpt"><%= a.excerpt %></div><% } %>
+            <div class="announce-meta"><%= a.nickname || a.username %> · <%= a.created_at %></div>
+          </li>
+        <% }) %>
+      </ul>
+      <a class="announce-more" href="/announcements">查看全部公告 →</a>
+    </div>
+  <% } %>
+
+  <div class="page-head">
+    <h1>帖子</h1>
+    <% if (currentUser) { %><a class="btn btn-primary" href="/posts/new">发帖</a><% } %>
+  </div>
+
+  <form class="filter-bar" method="get" action="/">
+    <input name="q" value="<%= q || '' %>" placeholder="搜索标题或正文..." />
+    <select name="tag">
+      <option value="">全部标签</option>
+      <% tags.forEach(function(t){ %>
+        <option value="<%= t.id %>" <%= tagId === t.id ? 'selected' : '' %>><%= t.name %></option>
+      <% }) %>
+    </select>
+    <select name="sort">
+      <% Object.keys(SORTS).forEach(function(k){ %>
+        <option value="<%= k %>" <%= sort === k ? 'selected' : '' %>><%= SORTS[k] %></option>
+      <% }) %>
+    </select>
+    <button class="btn btn-primary" type="submit">筛选</button>
+  </form>
+
+  <div class="sort-tabs">
+    <% Object.keys(SORTS).forEach(function(k){ %>
+      <a class="tab <%= sort === k ? 'active' : '' %>" href="/?sort=<%= k %><%= tagId ? '&tag=' + tagId : '' %><%= q ? '&q=' + encodeURIComponent(q) : '' %>"><%= SORTS[k] %></a>
+    <% }) %>
+  </div>
+
+  <% if (posts.length === 0) { %>
+    <div class="empty">暂无帖子，<% if (currentUser) { %>来<a href="/posts/new">发布第一篇</a>吧！<% } else { %>登录后即可发帖。<% } %></div>
+  <% } else { %>
+    <ul class="post-list">
+      <% posts.forEach(function(p){ %>
+        <li class="post-item">
+          <div class="post-avatar">
+            <% if (p.avatar) { %><img class="avatar" src="/avatars/<%= p.avatar %>" alt="" /><% } else { %><span class="avatar avatar-fallback"><%= (p.nickname || p.username || '?').charAt(0) %></span><% } %>
+          </div>
+          <div class="post-main">
+            <a class="post-title" href="/posts/<%= p.id %>"><% if (p.pinned) { %>📌 <% } %><%= p.title %></a>
+            <div class="post-excerpt"><%= p.excerpt %></div>
+            <div class="post-meta">
+              <span>作者：<a href="/users/<%= p.author_id %>"><%= p.nickname || p.username %></a></span>
+              <% (p.tags || []).forEach(function(t){ %><a class="tag" style="<%= utils.tagStyle(t) %>" href="/?tag=<%= t.id %>"><%= t.name %></a><% }) %>
+              <span><%= p.created_at %></span>
+              <span><%= p.reply_count %> 条回复</span>
+              <span>👁 <%= p.views %></span>
+              <% if (p.like_count > 0) { %><span class="chip-like">♥ <%= p.like_count %></span><% } %>
+            </div>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+
+    <% if (pg.pages > 1) { %>
+      <div class="pagination">
+        <% if (pg.hasPrev) { %><a class="btn btn-ghost" href="/?page=<%= pg.page - 1 %><%= tagId ? '&tag=' + tagId : '' %><%= q ? '&q=' + encodeURIComponent(q) : '' %>&sort=<%= sort %>">上一页</a><% } %>
+        <span class="page-info">第 <%= pg.page %> / <%= pg.pages %> 页（共 <%= pg.total %> 条）</span>
+        <% if (pg.hasNext) { %><a class="btn btn-ghost" href="/?page=<%= pg.page + 1 %><%= tagId ? '&tag=' + tagId : '' %><%= q ? '&q=' + encodeURIComponent(q) : '' %>&sort=<%= sort %>">下一页</a><% } %>
+      </div>
+    <% } %>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

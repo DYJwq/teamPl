@@ -1,0 +1,171 @@
+<% locals.pageTitle = post.title; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+
+  <article class="card post-detail">
+    <h1 class="post-detail-title"><% if (post.pinned) { %>📌 <% } %><%= post.title %></h1>
+    <div class="post-detail-meta">
+      <span class="author-line">
+        <% if (post.avatar) { %><img class="avatar" src="/avatars/<%= post.avatar %>" alt="" /><% } else { %><span class="avatar avatar-fallback"><%= (post.nickname || post.username || '?').charAt(0) %></span><% } %>
+        <a href="/users/<%= post.author_id %>"><%= post.nickname || post.username %></a>
+        <% if (post.author_role === '__admin__') { %><span class="badge badge-super">超级管理员</span><% } else if (post.author_role === 'admin') { %><span class="badge badge-admin">管理员</span><% } %>
+      </span>
+      <% (post.tags || []).forEach(function(t){ %><a class="tag" style="<%= utils.tagStyle(t) %>" href="/?tag=<%= t.id %>"><%= t.name %></a><% }) %>
+      <span class="muted"><%= post.created_at %></span>
+      <span class="muted">👁 <%= post.views %> 次浏览</span>
+    </div>
+    <div class="markdown-body"><%- post.contentHtml %></div>
+
+    <div class="interact-bar">
+      <% if (currentUser) { %>
+        <form method="post" action="/posts/<%= post.id %>/like" class="inline-form">
+          <button class="btn btn-sm <%= post.likes.liked ? 'btn-like liked' : 'btn-ghost' %>" type="submit">♥ 点赞<% if (post.likes.count > 0) { %> <span class="count-badge"><%= post.likes.count %></span><% } %></button>
+        </form>
+        <form method="post" action="/posts/<%= post.id %>/favorite" class="inline-form">
+          <input type="hidden" name="back" value="/posts/<%= post.id %>" />
+          <button class="btn btn-sm <%= post.favorited ? 'btn-fav favorited' : 'btn-ghost' %>" type="submit"><%= post.favorited ? '★ 已收藏' : '☆ 收藏' %></button>
+        </form>
+      <% } else { %>
+        <span class="muted">♥ <%= post.likes.count || 0 %></span>
+      <% } %>
+    </div>
+
+    <% if (post.poll) { %>
+      <div class="poll-box">
+        <h3 class="poll-question">📊 <%= post.poll.question %><% if (post.poll.multiple) { %><span class="badge badge-admin">多选</span><% } %></h3>
+        <div class="poll-list">
+          <% post.poll.options.forEach(function(o){ var pct = post.poll.total_votes > 0 ? Math.round(Number(o.vote_count) / post.poll.total_votes * 100) : 0; %>
+            <div class="poll-option">
+              <% if (currentUser) { %>
+                <label class="poll-choice">
+                  <input type="<%= post.poll.multiple ? 'checkbox' : 'radio' %>" form="poll-form" name="<%= post.poll.multiple ? 'option_ids' : 'option_id' %>" value="<%= o.id %>" <%= post.poll.user_voted.has(o.id) ? 'checked' : '' %> />
+                  <span><%= o.label %></span>
+                </label>
+              <% } else { %>
+                <div class="poll-choice"><span><%= o.label %></span></div>
+              <% } %>
+              <div class="poll-bar"><div class="poll-bar-fill" style="width:<%= pct %>%"></div></div>
+              <div class="poll-stats"><%= o.vote_count %> 票 · <%= pct %>%</div>
+            </div>
+          <% }) %>
+        </div>
+        <div class="poll-foot">
+          <span class="muted">共 <%= post.poll.total_votes %> 人参与</span>
+          <% if (currentUser) { %>
+            <form id="poll-form" method="post" action="/posts/<%= post.id %>/vote" class="inline-form">
+              <button class="btn btn-primary btn-sm" type="submit"><%= post.poll.user_voted.size > 0 ? '重新投票' : '投票' %></button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="post-actions">
+      <a class="btn btn-ghost btn-sm" href="/posts/<%= post.id %>/export">导出 Markdown</a>
+      <% if (currentUser) { %>
+        <a class="btn btn-ghost btn-sm" href="/messages/<%= encodeURIComponent(post.username) %>">私信作者</a>
+        <% if (canPin) { %>
+          <form method="post" action="/posts/<%= post.id %>/pin" class="inline-form">
+            <button class="btn btn-ghost btn-sm" type="submit"><%= post.pinned ? '取消置顶' : '置顶帖子' %></button>
+          </form>
+        <% } %>
+      <% } %>
+      <% if (post.canManage) { %>
+        <a class="btn btn-ghost btn-sm" href="/posts/<%= post.id %>/edit">编辑</a>
+        <form method="post" action="/posts/<%= post.id %>/delete" class="inline-form" onsubmit="return confirm('确定删除该帖子？');">
+          <button class="btn btn-danger btn-sm" type="submit">删除</button>
+        </form>
+      <% } %>
+    </div>
+
+    <% if (currentUser && currentUser.id !== post.author_id) { %>
+      <details class="report-box">
+        <summary>🚩 举报该帖子</summary>
+        <form method="post" action="/reports" class="report-form">
+          <input type="hidden" name="target_type" value="post" />
+          <input type="hidden" name="target_id" value="<%= post.id %>" />
+          <input type="hidden" name="back" value="/posts/<%= post.id %>" />
+          <textarea name="reason" rows="2" required placeholder="请描述举报理由（色情、广告、侵权、辱骂等）..."></textarea>
+          <button class="btn btn-danger btn-sm" type="submit">提交举报</button>
+        </form>
+      </details>
+    <% } %>
+  </article>
+
+  <section class="card">
+    <h2>回复（<%= replies.length %>）</h2>
+    <% replies.forEach(function(r){ %>
+      <div class="reply">
+        <div class="reply-head">
+          <% if (r.avatar) { %><img class="avatar avatar-sm" src="/avatars/<%= r.avatar %>" alt="" /><% } else { %><span class="avatar avatar-sm avatar-fallback"><%= (r.nickname || r.username || '?').charAt(0) %></span><% } %>
+          <a href="/users/<%= r.author_id %>"><%= r.nickname || r.username %></a>
+          <% if (r.author_role === '__admin__') { %><span class="badge badge-super">超级管理员</span><% } else if (r.author_role === 'admin') { %><span class="badge badge-admin">管理员</span><% } %>
+          <span class="muted"><%= r.created_at %></span>
+          <% if (currentUser) { %>
+            <form method="post" action="/replies/<%= r.id %>/like" class="inline-form">
+              <button class="btn btn-sm <%= r.likes.liked ? 'btn-like liked' : 'btn-ghost' %>" type="submit">♥<% if (r.likes.count > 0) { %> <span class="count-badge"><%= r.likes.count %></span><% } %></button>
+            </form>
+            <button class="btn btn-ghost btn-sm" type="button" data-quote-target="<%= r.id %>" data-quote-author="<%= r.nickname || r.username %>">引用</button>
+          <% } else if (r.likes.count > 0) { %>
+            <span class="muted">♥ <%= r.likes.count %></span>
+          <% } %>
+          <% if (currentUser && currentUser.id !== r.author_id) { %>
+            <details class="report-box report-box-inline">
+              <summary>举报</summary>
+              <form method="post" action="/reports" class="report-form">
+                <input type="hidden" name="target_type" value="reply" />
+                <input type="hidden" name="target_id" value="<%= r.id %>" />
+                <input type="hidden" name="back" value="/posts/<%= post.id %>" />
+                <textarea name="reason" rows="2" required placeholder="举报理由..."></textarea>
+                <button class="btn btn-danger btn-sm" type="submit">提交举报</button>
+              </form>
+            </details>
+          <% } %>
+          <% if (r.canManage) { %>
+            <form method="post" action="/replies/<%= r.id %>/delete" class="inline-form" onsubmit="return confirm('确定删除该回复？');">
+              <button class="btn btn-danger btn-sm" type="submit">删除</button>
+            </form>
+          <% } %>
+        </div>
+        <div class="markdown-body" data-reply-content="<%= r.id %>" hidden><%= r.content %></div>
+        <div class="markdown-body"><%- r.contentHtml %></div>
+      </div>
+    <% }) %>
+    <% if (replies.length === 0) { %><div class="empty">还没有回复。</div><% } %>
+  </section>
+
+  <% if (currentUser) { %>
+    <section class="card">
+      <h2>发表回复</h2>
+      <form method="post" action="/posts/<%= post.id %>/reply">
+        <div class="field">
+          <textarea id="reply-box" name="content" rows="6" required class="md-editor-src" placeholder="支持 Markdown、LaTeX 与代码语法高亮（```js 围栏）；输入 @用户名 可提及对方"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">回复</button>
+      </form>
+    </section>
+  <% } else { %>
+    <div class="notice">请<a href="/login">登录</a>后参与回复。</div>
+  <% } %>
+</main>
+<script>
+  // 引用回复：把某条回复原文以引用块形式填入回复框。
+  (function () {
+    var box = document.getElementById('reply-box');
+    if (!box) return;
+    document.querySelectorAll('[data-quote-target]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var src = document.querySelector('[data-reply-content="' + btn.getAttribute('data-quote-target') + '"]');
+        var raw = src ? src.textContent.trim() : '';
+        var author = btn.getAttribute('data-quote-author') || '';
+        var quote = raw.split('\n').map(function (l) { return '> ' + l; }).join('\n');
+        box.value = quote + '\n\n@' + author + ' \n' + (box.value ? box.value + '\n' : '');
+        box.focus();
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  })();
+</script>
+<%- include('partials/footer') %>

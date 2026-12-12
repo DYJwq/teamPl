@@ -1,0 +1,50 @@
+<% locals.pageTitle = '发帖'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <div class="card">
+    <h1>发布帖子</h1>
+    <% if (tags.length === 0) { %>
+      <div class="notice">当前没有可用标签。普通用户如需新标签，请到「工单」提交类型为「标签申请」的工单，由超级管理员添加。</div>
+    <% } %>
+    <form method="post" action="/posts">
+      <div class="field">
+        <label for="title">标题</label>
+        <input id="title" name="title" required maxlength="120" placeholder="请输入标题" />
+      </div>
+      <div class="field">
+        <label>标签（可多选）</label>
+        <%- include('partials/tag_picker', { tags: tags, selectedIds: [] }) %>
+      </div>
+      <details class="poll-editor">
+        <summary>📊 添加投票（可选，增加互动性）</summary>
+        <div class="field">
+          <label for="poll_question">投票问题</label>
+          <input id="poll_question" name="poll_question" maxlength="100" placeholder="例如：下次团建去哪玩？" />
+        </div>
+        <div class="field">
+          <label>选项（至少 2 个，最多 20 个）</label>
+          <div class="poll-options-editor">
+            <div class="poll-option-row"><input name="poll_options" maxlength="60" placeholder="选项 1" /><input type="hidden" name="poll_option_ids" value="" /><button type="button" class="btn btn-ghost btn-sm poll-remove" data-poll-remove="1">移除</button></div>
+            <div class="poll-option-row"><input name="poll_options" maxlength="60" placeholder="选项 2" /><input type="hidden" name="poll_option_ids" value="" /><button type="button" class="btn btn-ghost btn-sm poll-remove" data-poll-remove="1">移除</button></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" data-poll-add>＋ 添加选项</button>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" name="poll_multiple" value="1" /> 允许多选</label>
+        </div>
+      </details>
+      <div class="field">
+        <label for="content">正文（支持 Markdown、LaTeX 与代码语法高亮）</label>
+        <textarea id="content" name="content" rows="14" required class="md-editor-src" placeholder="支持 Markdown 语法；LaTeX 行内用 $...$ 或 \(...\)，块级用 $$...$$ 或 \[...\]；代码块用 ```js 围栏"></textarea>
+        <div class="muted">示例：**加粗**、`代码`、[链接](https://example.com)、行内公式 $E=mc^2$、块级公式 $$\\int_0^1 x^2 dx$$；代码块：```js 换行后写代码。</div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">发布</button>
+        <a class="btn btn-ghost" href="/">取消</a>
+      </div>
+    </form>
+  </div>
+</main>
+<%- include('partials/footer') %>

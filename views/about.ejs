@@ -1,0 +1,20 @@
+<% locals.pageTitle = '团队介绍'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+
+  <div class="page-head">
+    <h1>团队介绍</h1>
+    <% if (auth.isAdmin(currentUser)) { %><a class="btn btn-ghost" href="/about/edit">编辑介绍</a><% } %>
+  </div>
+
+  <div class="card">
+    <% if (introHtml) { %>
+      <div class="markdown-body"><%- introHtml %></div>
+    <% } else { %>
+      <div class="empty">还没有团队介绍。<% if (auth.isAdmin(currentUser)) { %><a href="/about/edit">来写一段</a>吧！<% } else { %>管理员尚未填写。<% } %></div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

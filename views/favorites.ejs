@@ -1,0 +1,37 @@
+<% locals.pageTitle = '我的收藏'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <div class="page-head">
+    <h1>我的收藏</h1>
+  </div>
+  <% if (favorites.length === 0) { %>
+    <div class="empty">还没有收藏任何帖子，去<a href="/">首页</a>逛逛吧。</div>
+  <% } else { %>
+    <ul class="post-list">
+      <% favorites.forEach(function(p){ %>
+        <li class="post-item">
+          <div class="post-main">
+            <a class="post-title" href="/posts/<%= p.id %>"><%= p.title %></a>
+            <div class="post-excerpt"><%= p.excerpt %></div>
+            <div class="post-meta">
+              <span>作者：<%= p.nickname || p.username %></span>
+              <% (p.tags || []).forEach(function(t){ %><a class="tag" style="<%= utils.tagStyle(t) %>" href="/?tag=<%= t.id %>"><%= t.name %></a><% }) %>
+              <span><%= p.created_at %></span>
+              <span><%= p.reply_count %> 条回复</span>
+              <% if (p.like_count > 0) { %><span class="chip-like">♥ <%= p.like_count %></span><% } %>
+            </div>
+          </div>
+          <div class="post-side">
+            <form method="post" action="/posts/<%= p.id %>/favorite" class="inline-form">
+              <input type="hidden" name="back" value="/favorites" />
+              <button class="btn btn-ghost btn-sm" type="submit">★ 取消收藏</button>
+            </form>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

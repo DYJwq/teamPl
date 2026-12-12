@@ -1,0 +1,38 @@
+<% locals.pageTitle = '提交工单'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <div class="card">
+    <h1>提交工单</h1>
+    <p class="muted">需要新标签时，请选择类型「标签申请」并在描述中写明期望的标签名。</p>
+    <form method="post" action="/tickets">
+      <div class="field">
+        <label for="title">标题</label>
+        <input id="title" name="title" required maxlength="120" placeholder="工单标题" />
+      </div>
+      <div class="field">
+        <label for="type">类型</label>
+        <select id="type" name="type">
+          <% TICKET_TYPES.forEach(function(t){ %><option value="<%= t %>"><%= t %></option><% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label for="priority">优先级</label>
+        <select id="priority" name="priority">
+          <% Object.keys(TICKET_PRIORITY).forEach(function(k){ %><option value="<%= k %>" <%= k === 'normal' ? 'selected' : '' %>><%= TICKET_PRIORITY[k] %></option><% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label>标签（可多选，帮助快速分类）</label>
+        <%- include('partials/tag_picker', { tags: tags, selectedIds: [], compact: true }) %>
+      </div>
+      <div class="field">
+        <label for="description">描述</label>
+        <textarea id="description" name="description" rows="8" required class="md-editor-src" placeholder="请描述你的问题或建议（支持 Markdown / LaTeX / 代码高亮）"></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">提交</button>
+    </form>
+  </div>
+</main>
+<%- include('partials/footer') %>

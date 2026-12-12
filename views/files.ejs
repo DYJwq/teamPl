@@ -1,0 +1,89 @@
+<% locals.pageTitle = '文件'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+
+  <div class="card">
+    <h1>上传文件</h1>
+    <p class="muted">支持任意后缀名的文件，单文件不超过 <%= maxFileSizeMb %> MB；下载时统一以附件形式提供。</p>
+    <form method="post" action="/files/upload" enctype="multipart/form-data">
+      <div class="field">
+        <label for="file">选择文件</label>
+        <input id="file" type="file" name="file" required />
+      </div>
+      <div class="field">
+        <label>标签（可多选，便于分类检索）</label>
+        <%- include('partials/tag_picker', { tags: allTags, selectedIds: [], compact: true }) %>
+      </div>
+      <button class="btn btn-primary" type="submit">上传</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="page-head">
+      <h1>文件列表</h1>
+      <form class="filter-bar filter-bar-inline" method="get" action="/files">
+        <select name="tag">
+          <option value="">全部标签</option>
+          <% (allTags || []).forEach(function(t){ %>
+            <option value="<%= t.id %>" <%= tagId === t.id ? 'selected' : '' %>><%= t.name %></option>
+          <% }) %>
+        </select>
+        <button class="btn btn-ghost btn-sm" type="submit">筛选</button>
+      </form>
+    </div>
+    <% if (files.length === 0) { %>
+      <div class="empty">暂无文件。</div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>文件名</th><th>标签</th><th>上传者</th><th>大小</th><th>下载次数</th><th>上传时间</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            <% files.forEach(function(f){ %>
+              <tr>
+                <td>
+                  <% if (String(f.mime_type || '').indexOf('image/') === 0) { %>
+                    <a href="/files/<%= f.id %>/raw" target="_blank" title="点击查看原图"><img class="file-thumb" src="/files/<%= f.id %>/raw" alt="<%= f.original_name %>" loading="lazy" /></a>
+                  <% } %>
+                  <span class="file-name"><%= f.original_name %></span>
+                </td>
+                <td class="tags-cell">
+                  <% (f.tags || []).forEach(function(t){ %><a class="tag" style="<%= utils.tagStyle(t) %>" href="/files?tag=<%= t.id %>"><%= t.name %></a><% }) %>
+                  <% if (!f.tags || f.tags.length === 0) { %><span class="muted">—</span><% } %>
+                  <% if (f.canManage && allTags && allTags.length) { %>
+                    <details class="tag-edit">
+                      <summary>编辑标签</summary>
+                      <form method="post" action="/files/<%= f.id %>/tags">
+                        <%- include('partials/tag_picker', { tags: allTags, selectedIds: (f.tags || []).map(function(t){ return t.id; }), compact: true }) %>
+                        <button class="btn btn-primary btn-sm" type="submit">保存</button>
+                      </form>
+                    </details>
+                  <% } %>
+                </td>
+                <td><%= f.nickname || f.username %></td>
+                <td><%= utils.formatSize(f.size) %></td>
+                <td><%= f.download_count %></td>
+                <td><%= f.created_at %></td>
+                <td class="ops">
+                  <% if (String(f.mime_type || '').indexOf('image/') === 0) { %>
+                    <a class="btn btn-ghost btn-sm" href="/files/<%= f.id %>/raw" target="_blank">预览</a>
+                  <% } %>
+                  <a class="btn btn-ghost btn-sm" href="/files/<%= f.id %>/download">下载</a>
+                  <% if (f.canManage) { %>
+                    <form method="post" action="/files/<%= f.id %>/delete" class="inline-form" onsubmit="return confirm('确定删除该文件？');">
+                      <button class="btn btn-danger btn-sm" type="submit">删除</button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

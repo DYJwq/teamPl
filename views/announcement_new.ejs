@@ -1,0 +1,28 @@
+<% locals.pageTitle = '发布公告'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <h1>发布公告</h1>
+  <div class="card">
+    <form method="post" action="/announcements">
+      <div class="field">
+        <label for="title">标题</label>
+        <input id="title" name="title" required maxlength="100" placeholder="公告标题" />
+      </div>
+      <div class="field">
+        <label for="content">内容</label>
+        <textarea id="content" name="content" rows="10" required class="md-editor-src" placeholder="支持 Markdown、LaTeX 与代码语法高亮（```js 围栏）"></textarea>
+      </div>
+      <div class="field">
+        <label>标签（可多选）</label>
+        <%- include('partials/tag_picker', { tags: tags, selectedIds: [], compact: true }) %>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" name="pinned" value="1" /> 置顶到首页</label>
+      </div>
+      <button class="btn btn-primary" type="submit">发布公告</button>
+    </form>
+  </div>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,50 @@
+<% locals.pageTitle = '工单'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <div class="page-head">
+    <h1>工单</h1>
+    <a class="btn btn-primary" href="/tickets/new">提交工单</a>
+  </div>
+
+  <form class="filter-bar" method="get" action="/tickets">
+    <select name="tag">
+      <option value="">全部标签</option>
+      <% (allTags || []).forEach(function(t){ %>
+        <option value="<%= t.id %>" <%= tagId === t.id ? 'selected' : '' %>><%= t.name %></option>
+      <% }) %>
+    </select>
+    <button class="btn btn-ghost" type="submit">筛选</button>
+  </form>
+
+  <% if (tickets.length === 0) { %>
+    <div class="empty">暂无工单。</div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>标题</th><th>标签</th><th>类型</th><th>优先级</th><th>状态</th><th>提交人</th><th>时间</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <% tickets.forEach(function(t){ %>
+            <tr>
+              <td><a href="/tickets/<%= t.id %>"><%= t.title %></a></td>
+              <td class="tags-cell">
+                <% (t.tags || []).forEach(function(tag){ %><a class="tag" style="<%= utils.tagStyle(tag) %>" href="/tickets?tag=<%= tag.id %>"><%= tag.name %></a><% }) %>
+                <% if (!t.tags || t.tags.length === 0) { %><span class="muted">—</span><% } %>
+              </td>
+              <td><%= t.type %></td>
+              <td><span class="priority priority-<%= t.priority || 'normal' %>"><%= TICKET_PRIORITY[t.priority] || TICKET_PRIORITY.normal %></span></td>
+              <td><span class="status status-<%= t.status %>"><%= TICKET_STATUS[t.status] || t.status %></span></td>
+              <td><%= t.nickname || t.username %></td>
+              <td><%= t.created_at %></td>
+              <td><a class="btn btn-ghost btn-sm" href="/tickets/<%= t.id %>">查看</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

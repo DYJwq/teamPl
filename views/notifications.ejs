@@ -1,0 +1,56 @@
+<% locals.pageTitle = '通知'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+
+  <div class="page-head">
+    <h1>🔔 通知中心</h1>
+    <div class="ops">
+      <form method="post" action="/notifications/read-all" class="inline-form">
+        <button class="btn btn-ghost btn-sm" type="submit">全部标记已读</button>
+      </form>
+      <form method="post" action="/notifications/clear" class="inline-form" onsubmit="return confirm('确定清空所有已读通知？');">
+        <button class="btn btn-ghost btn-sm" type="submit">清空已读</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <% if (items.length === 0) { %>
+      <div class="empty">暂无通知。</div>
+    <% } else { %>
+      <ul class="notif-list">
+        <% items.forEach(function(n){ %>
+          <li class="notif-item <%= n.is_read ? '' : 'unread' %>">
+            <div class="notif-icon"><%= n.icon %></div>
+            <div class="notif-main">
+              <div class="notif-text">
+                <% if (n.actor_username) { %><a href="/users/<%= n.actor_id %>"><%= n.actor_nickname || n.actor_username %></a><% } %>
+                <%= n.text %>
+                <span class="badge badge-plain"><%= n.typeLabel %></span>
+              </div>
+              <div class="notif-meta"><span class="muted"><%= n.created_at %></span>
+                <% if (n.link) { %><a class="notif-link" href="<%= n.link %>">查看 →</a><% } %>
+                <% if (!n.is_read) { %>
+                  <form method="post" action="/notifications/<%= n.id %>/read" class="inline-form">
+                    <button class="btn btn-ghost btn-sm" type="submit">标记已读</button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+
+      <% if (pg.pages > 1) { %>
+        <div class="pagination">
+          <% if (pg.hasPrev) { %><a class="btn btn-ghost" href="/notifications?page=<%= pg.page - 1 %>">上一页</a><% } %>
+          <span class="page-info">第 <%= pg.page %> / <%= pg.pages %> 页（共 <%= pg.total %> 条）</span>
+          <% if (pg.hasNext) { %><a class="btn btn-ghost" href="/notifications?page=<%= pg.page + 1 %>">下一页</a><% } %>
+        </div>
+      <% } %>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

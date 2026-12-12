@@ -1,0 +1,33 @@
+<% locals.pageTitle = '标签'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <div class="page-head">
+    <h1>标签</h1>
+  </div>
+  <p class="muted">标签可用于帖子、文件、工单和公告的分类与筛选；点击任意数量即可查看对应内容。</p>
+  <% if (tags.length === 0) { %>
+    <div class="empty">暂无标签，请联系超级管理员添加。</div>
+  <% } else { %>
+    <% groups.forEach(function(g){ %>
+      <div class="tag-group">
+        <h2 class="tag-group-name"><%= g.name %></h2>
+        <div class="tag-grid">
+          <% g.tags.forEach(function(t){ %>
+            <div class="tag-card">
+              <a class="tag tag-lg" style="<%= utils.tagStyle(t) %>" href="/?tag=<%= t.id %>"><%= t.name %></a>
+              <div class="tag-stats">
+                <a href="/?tag=<%= t.id %>">帖子 <b><%= t.post_count || 0 %></b></a>
+                <a href="/files?tag=<%= t.id %>">文件 <b><%= t.file_count || 0 %></b></a>
+                <a href="/tickets?tag=<%= t.id %>">工单 <b><%= t.ticket_count || 0 %></b></a>
+                <a href="/announcements?tag=<%= t.id %>">公告 <b><%= t.announcement_count || 0 %></b></a>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    <% }) %>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,20 @@
+<%
+  // 通用标签选择器
+  // 参数：tags（全部标签）、selectedIds（已选标签 id 数组）
+  // 可选：name（表单字段名，默认 tag_ids）、compact（紧凑样式）
+  const _name = (typeof name !== 'undefined' && name) ? name : 'tag_ids';
+  const _selected = (typeof selectedIds !== 'undefined' && Array.isArray(selectedIds)) ? selectedIds.map(Number) : [];
+  const _compact = (typeof compact !== 'undefined') ? !!compact : false;
+%>
+<% if (!tags || tags.length === 0) { %>
+  <p class="muted">暂无可用标签。普通用户可在「工单 → 标签申请」中申请新标签，由超级管理员添加。</p>
+<% } else { %>
+  <div class="tag-picker<%= _compact ? ' tag-picker-compact' : '' %>">
+    <% tags.forEach(function(t){ %>
+      <label class="tag-option">
+        <input type="checkbox" name="<%= _name %>" value="<%= t.id %>" <%= _selected.includes(Number(t.id)) ? 'checked' : '' %> />
+        <span class="tag-option-label" style="<%= utils.tagStyle(t) %>"><%= t.name %></span>
+      </label>
+    <% }) %>
+  </div>
+<% } %>

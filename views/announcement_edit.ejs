@@ -1,0 +1,29 @@
+<% locals.pageTitle = '编辑公告'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <h1>编辑公告</h1>
+  <div class="card">
+    <form method="post" action="/announcements/<%= a.id %>/edit">
+      <div class="field">
+        <label for="title">标题</label>
+        <input id="title" name="title" required maxlength="100" value="<%= a.title %>" />
+      </div>
+      <div class="field">
+        <label for="content">内容</label>
+        <textarea id="content" name="content" rows="10" required class="md-editor-src" placeholder="支持 Markdown、LaTeX 与代码语法高亮"><%= a.content %></textarea>
+      </div>
+      <div class="field">
+        <label>标签（可多选）</label>
+        <%- include('partials/tag_picker', { tags: tags, selectedIds: (a.tags || []).map(function(t){ return t.id; }), compact: true }) %>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" name="pinned" value="1" <%= a.pinned ? 'checked' : '' %> /> 置顶到首页</label>
+      </div>
+      <button class="btn btn-primary" type="submit">保存修改</button>
+      <a class="btn btn-ghost" href="/announcements/<%= a.id %>">取消</a>
+    </form>
+  </div>
+</main>
+<%- include('partials/footer') %>

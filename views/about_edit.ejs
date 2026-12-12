@@ -1,0 +1,18 @@
+<% locals.pageTitle = '编辑团队介绍'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <h1>编辑团队介绍</h1>
+  <div class="card">
+    <form method="post" action="/about">
+      <div class="field">
+        <label for="content">团队介绍</label>
+        <textarea id="content" name="content" rows="14" class="md-editor-src" placeholder="支持 Markdown、LaTeX 与代码语法高亮（```js 围栏），可介绍团队、成员、规则等"><%= raw %></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">保存介绍</button>
+      <a class="btn btn-ghost" href="/about">取消</a>
+    </form>
+  </div>
+</main>
+<%- include('partials/footer') %>

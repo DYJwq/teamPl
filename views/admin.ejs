@@ -1,0 +1,253 @@
+<% locals.pageTitle = '管理后台'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <h1>管理后台</h1>
+  <div class="tabs">
+    <a class="tab <%= tab === 'users' ? 'active' : '' %>" href="/admin?tab=users">用户</a>
+    <a class="tab <%= tab === 'posts' ? 'active' : '' %>" href="/admin?tab=posts">帖子</a>
+    <a class="tab <%= tab === 'replies' ? 'active' : '' %>" href="/admin?tab=replies">回复</a>
+    <a class="tab <%= tab === 'tickets' ? 'active' : '' %>" href="/admin?tab=tickets">工单</a>
+    <a class="tab <%= tab === 'tags' ? 'active' : '' %>" href="/admin?tab=tags">标签</a>
+    <a class="tab <%= tab === 'reports' ? 'active' : '' %>" href="/admin?tab=reports">举报<% if (reports.some(function(r){ return r.status === 'open'; })) { %><span class="badge badge-unread">!</span><% } %></a>
+    <a class="tab <%= tab === 'logs' ? 'active' : '' %>" href="/admin?tab=logs">审计日志</a>
+  </div>
+
+  <% if (tab === 'users') { %>
+    <div class="card">
+      <h2>用户管理</h2>
+      <p class="muted">踢出用户、任命/撤销管理员仅超级管理员（__admin__）可执行。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>账号</th><th>昵称</th><th>角色</th><th>帖子数</th><th>状态</th><th>注册时间</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            <% users.forEach(function(u){ %>
+              <tr>
+                <td><%= u.id %></td>
+                <td><%= u.username %></td>
+                <td><%= u.nickname %></td>
+                <td>
+                  <% if (u.role === '__admin__') { %><span class="badge badge-super">超级管理员</span><% } else if (u.role === 'admin') { %><span class="badge badge-admin">管理员</span><% } else { %><span class="badge">普通用户</span><% } %>
+                </td>
+                <td><%= u.post_count %></td>
+                <td><% if (u.kicked) { %><span class="badge badge-danger">已移出</span><% } else { %><span class="badge badge-ok">正常</span><% } %></td>
+                <td><%= u.created_at %></td>
+                <td class="ops">
+                  <% if (currentUser.role === '__admin__' && u.role !== '__admin__') { %>
+                    <% if (u.kicked) { %>
+                      <form method="post" action="/admin/users/<%= u.id %>/unkick" class="inline-form"><button class="btn btn-ghost btn-sm" type="submit">恢复</button></form>
+                    <% } else { %>
+                      <form method="post" action="/admin/users/<%= u.id %>/kick" class="inline-form" onsubmit="return confirm('确定将该用户移出团队？');"><button class="btn btn-danger btn-sm" type="submit">移出</button></form>
+                    <% } %>
+                    <% if (u.role === 'admin') { %>
+                      <form method="post" action="/admin/users/<%= u.id %>/role" class="inline-form"><input type="hidden" name="role" value="user" /><button class="btn btn-ghost btn-sm" type="submit">撤销管理员</button></form>
+                    <% } else { %>
+                      <form method="post" action="/admin/users/<%= u.id %>/role" class="inline-form"><input type="hidden" name="role" value="admin" /><button class="btn btn-ghost btn-sm" type="submit">任命管理员</button></form>
+                    <% } %>
+                  <% } else if (u.role === '__admin__') { %>
+                    <span class="muted">不可操作</span>
+                  <% } else { %>
+                    <span class="muted">—</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (tab === 'posts') { %>
+    <div class="card">
+      <h2>帖子管理</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>标题</th><th>作者</th><th>时间</th><th>操作</th></tr></thead>
+          <tbody>
+            <% posts.forEach(function(p){ %>
+              <tr>
+                <td><%= p.id %></td>
+                <td><a href="/posts/<%= p.id %>"><%= p.title %></a></td>
+                <td><%= p.username %><% if (p.author_role === '__admin__') { %><span class="badge badge-super">超管</span><% } %></td>
+                <td><%= p.created_at %></td>
+                <td class="ops">
+                  <form method="post" action="/admin/posts/<%= p.id %>/delete" class="inline-form" onsubmit="return confirm('确定删除该帖子？');"><button class="btn btn-danger btn-sm" type="submit">删除</button></form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (tab === 'replies') { %>
+    <div class="card">
+      <h2>回复管理</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>内容摘要</th><th>作者</th><th>时间</th><th>操作</th></tr></thead>
+          <tbody>
+            <% replies.forEach(function(r){ %>
+              <tr>
+                <td><%= r.id %></td>
+                <td><%= String(r.content).slice(0, 40) %></td>
+                <td><%= r.username %><% if (r.author_role === '__admin__') { %><span class="badge badge-super">超管</span><% } %></td>
+                <td><%= r.created_at %></td>
+                <td class="ops">
+                  <a class="btn btn-ghost btn-sm" href="/posts/<%= r.post_id %>">查看</a>
+                  <form method="post" action="/admin/replies/<%= r.id %>/delete" class="inline-form" onsubmit="return confirm('确定删除该回复？');"><button class="btn btn-danger btn-sm" type="submit">删除</button></form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (tab === 'tickets') { %>
+    <div class="card">
+      <h2>工单管理</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>标题</th><th>类型</th><th>优先级</th><th>状态</th><th>提交人</th><th>时间</th><th>操作</th></tr></thead>
+          <tbody>
+            <% tickets.forEach(function(t){ %>
+              <tr>
+                <td><%= t.id %></td>
+                <td><a href="/tickets/<%= t.id %>"><%= t.title %></a></td>
+                <td><%= t.type %></td>
+                <td><span class="priority priority-<%= t.priority || 'normal' %>"><%= t.priority || 'normal' %></span></td>
+                <td><span class="status status-<%= t.status %>"><%= t.status %></span></td>
+                <td><%= t.username %></td>
+                <td><%= t.created_at %></td>
+                <td class="ops">
+                  <form method="post" action="/admin/tickets/<%= t.id %>/delete" class="inline-form" onsubmit="return confirm('确定删除该工单？');"><button class="btn btn-danger btn-sm" type="submit">删除</button></form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (tab === 'reports') { %>
+    <div class="card">
+      <h2>举报管理</h2>
+      <p class="muted">成员提交的内容举报：可标记为已处理（采纳）或驳回。举报人会收到通知。</p>
+      <% if (reports.length === 0) { %>
+        <div class="empty">暂无举报，太棒了！</div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>目标</th><th>类型</th><th>举报人</th><th>理由</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+            <tbody>
+              <% reports.forEach(function(rp){ %>
+                <tr>
+                  <td><%= rp.id %></td>
+                  <td><% if (rp.target && rp.target.link) { %><a href="<%= rp.target.link %>">#<%= rp.target_id %> 查看</a><% } else { %><span class="muted">#<%= rp.target_id %>（已删除）</span><% } %></td>
+                  <td><span class="badge"><%= rp.typeLabel %></span></td>
+                  <td><%= rp.reporter_nickname || rp.reporter_username %></td>
+                  <td><%= String(rp.reason || '').slice(0, 60) %></td>
+                  <td><span class="status status-<%= rp.status === 'open' ? 'open' : (rp.status === 'resolved' ? 'processing' : 'closed') %>"><%= rp.statusLabel %></span></td>
+                  <td><%= rp.created_at %></td>
+                  <td class="ops">
+                    <% if (rp.status === 'open') { %>
+                      <form method="post" action="/admin/reports/<%= rp.id %>/resolve" class="inline-form"><button class="btn btn-ghost btn-sm" type="submit">已处理</button></form>
+                      <form method="post" action="/admin/reports/<%= rp.id %>/dismiss" class="inline-form"><button class="btn btn-danger btn-sm" type="submit">驳回</button></form>
+                    <% } else { %><span class="muted">—</span><% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <% if (tab === 'logs') { %>
+    <div class="card">
+      <h2>审计日志</h2>
+      <p class="muted">最近 300 条管理与关键操作记录。</p>
+      <% if (logs.length === 0) { %>
+        <div class="empty">暂无日志。</div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>时间</th><th>操作者</th><th>动作</th><th>目标</th><th>详情</th></tr></thead>
+            <tbody>
+              <% logs.forEach(function(l){ %>
+                <tr>
+                  <td><%= l.created_at %></td>
+                  <td><%= l.nickname || l.username %></td>
+                  <td><span class="badge badge-plain"><%= l.action %></span></td>
+                  <td class="muted"><%= l.target_type %>#<%= l.target_id %></td>
+                  <td><%= String(l.detail || '').slice(0, 80) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <% if (tab === 'tags') { %>
+    <% var PALETTE = ['#e74c3c','#e67e22','#f39c12','#27ae60','#1abc9c','#3498db','#9b59b6','#e91e63','#16a085','#2c3e50','#7f8c8d','#ff6b81']; %>
+    <div class="card">
+      <h2>标签管理</h2>
+      <p class="muted">标签可设置颜色与分组，颜色与分组会展示在标签页、帖子与筛选器中。</p>
+      <% if (currentUser.role === '__admin__') { %>
+        <form method="post" action="/admin/tags" class="tag-add-form">
+          <input name="name" required maxlength="20" placeholder="新标签名" />
+          <select name="color" title="标签颜色">
+            <option value="">默认颜色</option>
+            <% PALETTE.forEach(function(c){ %><option value="<%= c %>" style="background:<%= c %>;color:#fff"><%= c %></option><% }) %>
+          </select>
+          <input name="group_name" maxlength="20" placeholder="分组名（可留空）" />
+          <button class="btn btn-primary" type="submit">添加标签</button>
+        </form>
+      <% } %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>标签</th><th>颜色</th><th>分组</th><th>帖子</th><th>文件</th><th>工单</th><th>公告</th><th>操作</th></tr></thead>
+          <tbody>
+            <% tags.forEach(function(t){ %>
+              <tr>
+                <td><%= t.id %></td>
+                <td><a class="tag" style="<%= utils.tagStyle(t) %>" href="/?tag=<%= t.id %>"><%= t.name %></a></td>
+                <td><% if (t.color) { %><span class="color-dot" style="background:<%= t.color %>"></span><span class="muted"><%= t.color %></span><% } else { %><span class="muted">默认</span><% } %></td>
+                <td><%= t.group_name || '未分组' %></td>
+                <td><%= t.post_count || 0 %></td>
+                <td><%= t.file_count || 0 %></td>
+                <td><%= t.ticket_count || 0 %></td>
+                <td><%= t.announcement_count || 0 %></td>
+                <td class="ops">
+                  <% if (currentUser.role === '__admin__') { %>
+                    <form method="post" action="/admin/tags/<%= t.id %>/edit" class="inline-form tag-edit-form">
+                      <select name="color" title="颜色">
+                        <option value="">默认</option>
+                        <% PALETTE.forEach(function(c){ %><option value="<%= c %>" <%= t.color === c ? 'selected' : '' %> style="background:<%= c %>;color:#fff"><%= c %></option><% }) %>
+                      </select>
+                      <input name="group_name" maxlength="20" value="<%= t.group_name || '' %>" placeholder="分组" />
+                      <button class="btn btn-ghost btn-sm" type="submit">保存</button>
+                    </form>
+                    <form method="post" action="/admin/tags/<%= t.id %>/delete" class="inline-form" onsubmit="return confirm('确定删除该标签？');"><button class="btn btn-danger btn-sm" type="submit">删除</button></form>
+                  <% } else { %><span class="muted">—</span><% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

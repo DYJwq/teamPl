@@ -1,0 +1,23 @@
+{
+  "name": "teampl",
+  "version": "1.1.0",
+  "description": "团队协作与文件共享平台（TeamPl）：注册登录、文件/头像上传下载、帖子与回复、工单、标签、权限管理，以及通知、私信、举报、审计日志、统计、投票、点赞收藏、深色模式",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "katex": "^0.16.11",
+    "marked": "^12.0.2",
+    "multer": "^2.0.1",
+    "sanitize-html": "^2.13.0"
+  }
+}

@@ -1,0 +1,87 @@
+<% locals.pageTitle = '工单详情'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+
+  <div class="card">
+    <h1><%= ticket.title %></h1>
+    <div class="post-detail-meta">
+      <span>提交人：<%= ticket.nickname || ticket.username %></span>
+      <span class="tag"><%= ticket.type %></span>
+      <span class="priority priority-<%= ticket.priority || 'normal' %>"><%= TICKET_PRIORITY[ticket.priority] || TICKET_PRIORITY.normal %></span>
+      <span class="status status-<%= ticket.status %>"><%= TICKET_STATUS[ticket.status] || ticket.status %></span>
+      <% (ticket.tags || []).forEach(function(t){ %><a class="tag" style="<%= utils.tagStyle(t) %>" href="/tickets?tag=<%= t.id %>"><%= t.name %></a><% }) %>
+      <span class="muted"><%= ticket.created_at %></span>
+    </div>
+    <div class="markdown-body"><%- ticket.descriptionHtml %></div>
+    <% if (ticket.canManage && allTags && allTags.length) { %>
+      <details class="tag-edit">
+        <summary>编辑标签</summary>
+        <form method="post" action="/tickets/<%= ticket.id %>/tags">
+          <%- include('partials/tag_picker', { tags: allTags, selectedIds: (ticket.tags || []).map(function(t){ return t.id; }), compact: true }) %>
+          <button class="btn btn-primary btn-sm" type="submit">保存标签</button>
+        </form>
+      </details>
+    <% } %>
+    <% if (ticket.canManage) { %>
+      <div class="post-actions">
+        <form method="post" action="/tickets/<%= ticket.id %>/delete" class="inline-form" onsubmit="return confirm('确定删除该工单？');">
+          <button class="btn btn-danger btn-sm" type="submit">删除工单</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2>处理记录（<%= replies.length %>）</h2>
+    <% replies.forEach(function(r){ %>
+      <div class="reply">
+        <div class="reply-head">
+          <span><%= r.nickname || r.username %></span>
+          <% if (r.author_role === '__admin__') { %><span class="badge badge-super">超级管理员</span><% } else if (r.author_role === 'admin') { %><span class="badge badge-admin">管理员</span><% } %>
+          <span class="muted"><%= r.created_at %></span>
+        </div>
+        <div class="markdown-body"><%- r.contentHtml %></div>
+      </div>
+    <% }) %>
+    <% if (replies.length === 0) { %><div class="empty">暂无处理记录。</div><% } %>
+  </div>
+
+  <div class="card">
+    <h2>回复工单</h2>
+    <form method="post" action="/tickets/<%= ticket.id %>/reply">
+      <div class="field">
+        <textarea name="content" rows="5" required class="md-editor-src" placeholder="输入回复内容（支持 Markdown / LaTeX / 代码高亮）"></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">回复</button>
+    </form>
+
+    <% if (isAdmin) { %>
+      <div class="status-actions">
+        <span class="muted">变更状态：</span>
+        <% STATUS_FLOW.forEach(function(s){ %>
+          <form method="post" action="/tickets/<%= ticket.id %>/status" class="inline-form">
+            <input type="hidden" name="status" value="<%= s %>" />
+            <button class="btn <%= ticket.status === s ? 'btn-primary' : 'btn-ghost' %> btn-sm" type="submit"><%= TICKET_STATUS[s] %></button>
+          </form>
+        <% }) %>
+      </div>
+      <div class="status-actions">
+        <span class="muted">变更优先级：</span>
+        <% PRIORITY_FLOW.forEach(function(p){ %>
+          <form method="post" action="/tickets/<%= ticket.id %>/priority" class="inline-form">
+            <input type="hidden" name="priority" value="<%= p %>" />
+            <button class="btn <%= (ticket.priority || 'normal') === p ? 'btn-primary' : 'btn-ghost' %> btn-sm" type="submit"><%= TICKET_PRIORITY[p] %></button>
+          </form>
+        <% }) %>
+      </div>
+    <% } else if (ticket.status !== 'closed') { %>
+      <form method="post" action="/tickets/<%= ticket.id %>/status" class="inline-form">
+        <input type="hidden" name="status" value="closed" />
+        <button class="btn btn-ghost btn-sm" type="submit">关闭工单</button>
+      </form>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

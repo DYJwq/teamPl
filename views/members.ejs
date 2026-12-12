@@ -1,0 +1,55 @@
+<% locals.pageTitle = '团队成员'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <div class="page-head">
+    <h1>👥 团队成员（<%= total %>）</h1>
+  </div>
+
+  <form class="filter-bar" method="get" action="/members">
+    <input name="q" value="<%= q || '' %>" placeholder="搜索账号名或昵称..." />
+    <button class="btn btn-primary" type="submit">搜索</button>
+    <% if (q) { %><a class="btn btn-ghost" href="/members">清除</a><% } %>
+  </form>
+
+  <% if (total === 0) { %>
+    <div class="empty">没有找到匹配的成员。</div>
+  <% } %>
+
+  <% groups.forEach(function(g){ %>
+    <div class="member-group">
+      <h2 class="tag-group-name"><%= g.icon %> <%= g.label %>（<%= g.list.length %>）</h2>
+      <div class="member-grid">
+        <% g.list.forEach(function(u){ %>
+          <div class="card member-card">
+            <div class="member-card-head">
+              <% if (u.avatar) { %><img class="avatar avatar-lg" src="/avatars/<%= u.avatar %>" alt="" /><% } else { %><span class="avatar avatar-lg avatar-fallback"><%= (u.nickname || u.username || '?').charAt(0) %></span><% } %>
+              <div class="member-card-name">
+                <a class="member-link" href="/users/<%= u.id %>"><%= u.nickname || u.username %></a>
+                <div class="muted">@<%= u.username %></div>
+              </div>
+              <% if (u.role === '__admin__') { %><span class="badge badge-super">超级管理员</span><% } else if (u.role === 'admin') { %><span class="badge badge-admin">管理员</span><% } else { %><span class="badge">成员</span><% } %>
+            </div>
+            <% if (u.tags && u.tags.length) { %>
+              <div class="member-card-tags"><% u.tags.forEach(function(t){ %><span class="tag"><%= t.tag %></span><% }) %></div>
+            <% } %>
+            <div class="member-card-meta">
+              <span>帖子 <b><%= u.post_count %></b></span>
+              <span>回复 <b><%= u.reply_count %></b></span>
+              <span>文件 <b><%= u.file_count %></b></span>
+              <span>工单 <b><%= u.ticket_count %></b></span>
+            </div>
+            <div class="member-card-foot">
+              <span class="muted">加入于 <%= u.created_at %></span>
+              <% if (currentUser && currentUser.id !== u.id) { %>
+                <a class="btn btn-ghost btn-sm" href="/messages/<%= encodeURIComponent(u.username) %>">发私信</a>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  <% }) %>
+</main>
+<%- include('partials/footer') %>

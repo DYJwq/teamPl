@@ -1,0 +1,44 @@
+<% locals.pageTitle = '团队公告'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+
+  <div class="page-head">
+    <h1>团队公告</h1>
+    <% if (auth.isAdmin(currentUser)) { %><a class="btn btn-primary" href="/announcements/new">发布公告</a><% } %>
+  </div>
+
+  <form class="filter-bar" method="get" action="/announcements">
+    <select name="tag">
+      <option value="">全部标签</option>
+      <% (allTags || []).forEach(function(t){ %>
+        <option value="<%= t.id %>" <%= tagId === t.id ? 'selected' : '' %>><%= t.name %></option>
+      <% }) %>
+    </select>
+    <button class="btn btn-ghost" type="submit">筛选</button>
+  </form>
+
+  <% if (announcements.length === 0) { %>
+    <div class="empty">暂无公告。</div>
+  <% } else { %>
+    <ul class="post-list">
+      <% announcements.forEach(function(a){ %>
+        <li class="post-item">
+          <div class="post-main">
+            <a class="post-title" href="/announcements/<%= a.id %>">
+              <% if (a.pinned) { %><span class="badge badge-super">置顶</span><% } %> <%= a.title %>
+            </a>
+            <div class="post-meta">
+              <span>发布者：<a href="/users/<%= a.author_id %>"><%= a.nickname || a.username %></a></span>
+              <% (a.tags || []).forEach(function(t){ %><a class="tag" style="<%= utils.tagStyle(t) %>" href="/announcements?tag=<%= t.id %>"><%= t.name %></a><% }) %>
+              <span><%= a.created_at %></span>
+              <% if (a.updated_at) { %><span class="muted">更新于 <%= a.updated_at %></span><% } %>
+            </div>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

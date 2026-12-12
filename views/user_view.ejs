@@ -1,0 +1,68 @@
+<% locals.pageTitle = user.nickname || user.username; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <div class="card profile-card">
+    <div class="profile-head">
+      <% if (user.avatar) { %><img class="avatar avatar-lg" src="/avatars/<%= user.avatar %>" alt="" /><% } else { %><span class="avatar avatar-lg avatar-fallback"><%= (user.nickname || user.username || '?').charAt(0) %></span><% } %>
+      <div>
+        <h1><%= user.nickname || user.username %></h1>
+        <p class="muted">账号：<%= user.username %> · 注册于 <%= user.created_at %></p>
+        <% if (user.role === '__admin__') { %><span class="badge badge-super">超级管理员</span><% } else if (user.role === 'admin') { %><span class="badge badge-admin">管理员</span><% } else { %><span class="badge">普通用户</span><% } %>
+        <% if (user.tags && user.tags.length) { %><p class="user-tags"><% user.tags.forEach(function(t){ %><span class="tag"><%= t.tag %></span><% }) %></p><% } %>
+        <% if (user.bio) { %><p class="bio"><%= user.bio %></p><% } %>
+      </div>
+      <% if (currentUser && currentUser.id !== user.id) { %>
+        <a class="btn btn-primary" href="/messages/<%= encodeURIComponent(user.username) %>">发私信</a>
+      <% } %>
+    </div>
+    <div class="user-stats">
+      <div class="stat-card"><div class="stat-num"><%= stats.postCount %></div><div class="stat-label">帖子</div></div>
+      <div class="stat-card"><div class="stat-num"><%= stats.replyCount %></div><div class="stat-label">回复</div></div>
+      <div class="stat-card"><div class="stat-num"><%= stats.fileCount %></div><div class="stat-label">文件</div></div>
+      <div class="stat-card"><div class="stat-num"><%= stats.ticketCount %></div><div class="stat-label">工单</div></div>
+      <div class="stat-card"><div class="stat-num"><%= stats.likeCount %></div><div class="stat-label">获赞</div></div>
+    </div>
+  </div>
+
+  <% if (auth.isAdmin(currentUser) && user.role !== '__admin__') { %>
+    <div class="card">
+      <h2>用户标签管理</h2>
+      <p class="muted">给该成员添加自定义标签（如「组长」「活跃」等），最多 16 字。</p>
+      <form method="post" action="/users/<%= user.id %>/tags" class="tag-add-form">
+        <input name="tag" required maxlength="16" placeholder="新标签" />
+        <button class="btn btn-primary" type="submit">添加</button>
+      </form>
+      <% if (user.tags && user.tags.length) { %>
+        <ul class="tag-manage-list">
+          <% user.tags.forEach(function(t){ %>
+            <li>
+              <span class="tag"><%= t.tag %></span>
+              <form method="post" action="/user-tags/<%= t.id %>/delete" class="inline-form" onsubmit="return confirm('确定移除该标签？');">
+                <button class="btn btn-ghost btn-sm" type="submit">移除</button>
+              </form>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <p class="muted">暂无标签。</p>
+      <% } %>
+    </div>
+  <% } %>
+
+  <div class="card">
+    <h2>TA 的帖子</h2>
+    <% if (posts.length === 0) { %><div class="empty">暂无帖子。</div><% } else { %>
+      <ul class="post-list">
+        <% posts.forEach(function(p){ %>
+          <li class="post-item">
+            <a class="post-title" href="/posts/<%= p.id %>"><%= p.title %></a>
+            <span class="muted"><%= p.created_at %></span>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>

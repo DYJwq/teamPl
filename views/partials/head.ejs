@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // 深色模式：在样式加载前设置，避免闪白；默认跟随系统偏好。
+    (function () {
+      try {
+        var t = localStorage.getItem('teampl-theme');
+        if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_e) { /* ignore */ }
+    })();
+  </script>
+  <title><%= (typeof pageTitle !== 'undefined' && pageTitle) ? (pageTitle + ' · ' + config.server.title) : (config.server.title + ' · 团队协作与文件共享平台') %></title>
+  <link rel="stylesheet" href="/katex/katex.min.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>

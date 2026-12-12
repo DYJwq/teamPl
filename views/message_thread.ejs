@@ -1,0 +1,40 @@
+<% locals.pageTitle = '与 ' + (other.nickname || other.username) + ' 的私信'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+
+  <div class="page-head">
+    <h1>✉️ 与 <a href="/users/<%= other.id %>"><%= other.nickname || other.username %></a> 的私信</h1>
+    <a class="btn btn-ghost" href="/messages">返回会话列表</a>
+  </div>
+
+  <div class="card">
+    <div class="msg-thread">
+      <% rows.forEach(function(m){ %>
+        <div class="msg-item <%= m.mine ? 'mine' : 'theirs' %>">
+          <div class="msg-bubble">
+            <div class="markdown-body"><%- m.contentHtml %></div>
+          </div>
+          <div class="msg-meta">
+            <span class="muted"><%= m.created_at %></span>
+            <% if (m.mine) { %>
+              <form method="post" action="/messages/<%= m.id %>/delete" class="inline-form" onsubmit="return confirm('删除这条消息？');">
+                <button class="btn btn-ghost btn-sm" type="submit">删除</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+      <% if (rows.length === 0) { %><div class="empty">还没有消息，发送第一条吧！</div><% } %>
+    </div>
+
+    <form method="post" action="/messages/<%= encodeURIComponent(other.username) %>" class="msg-form">
+      <div class="field">
+        <textarea name="content" rows="4" required placeholder="输入私信内容（支持 Markdown 与 @提及）..."></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">发送</button>
+    </form>
+  </div>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,31 @@
+<% locals.pageTitle = '私信'; %>
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="container">
+  <%- include('partials/flash') %>
+  <h1>✉️ 私信</h1>
+  <div class="card">
+    <% if (conversations.length === 0) { %>
+      <div class="empty">还没有会话。在用户主页点击「发私信」即可开始对话。</div>
+    <% } else { %>
+      <ul class="conv-list">
+        <% conversations.forEach(function(c){ %>
+          <li class="conv-item">
+            <div class="conv-avatar">
+              <% if (c.other.avatar) { %><img class="avatar" src="/avatars/<%= c.other.avatar %>" alt="" /><% } else { %><span class="avatar avatar-fallback"><%= (c.other.nickname || c.other.username || '?').charAt(0) %></span><% } %>
+            </div>
+            <div class="conv-main">
+              <a class="conv-link" href="/messages/<%= encodeURIComponent(c.other.username) %>">
+                <span class="conv-name"><%= c.other.nickname || c.other.username %></span>
+                <span class="conv-excerpt"><%= c.excerpt %></span>
+                <span class="muted"><%= c.latest.created_at %></span>
+              </a>
+            </div>
+            <% if (c.unread > 0) { %><span class="badge badge-unread"><%= c.unread %></span><% } %>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>
