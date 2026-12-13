@@ -3,7 +3,7 @@
 可以登录/注册
 ## 如何使用
 #### 安装`Node.js`
-[戳我](https://nodejs.org/dist/v26.15.0/node-v26.15.0-x64.msi)
+[没有`Node.js`?戳我](https://nodejs.org/dist/v26.15.0/node-v26.15.0-x64.msi)\
 **请确保安装了`Node.js`,否则无法编译**(等我打包为`.exe`)
 ```cmd
 npm install
