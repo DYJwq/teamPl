@@ -2,6 +2,8 @@
 该项目主要为了简易团队合作,支持上传各种文件,发布帖子
 可以登录/注册
 ## 如何使用
+#### 安装`Node.js`
+[戳我](https://nodejs.org/dist/v26.15.0/node-v26.15.0-x64.msi)
 **请确保安装了`Node.js`,否则无法编译**(等我打包为`.exe`)
 ```cmd
 npm install
