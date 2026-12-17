@@ -26,6 +26,10 @@ node server.js
 如果想要打开,用`本地地址`即可,默认配置下:`http://localhost:3000`这个即可打开
 账号:`__admin__`
 密码:`544ee891e67b2ab0f33077f8de9d0aead4df7fba111bcdfe0aa75aa75d3a1d90`
+> [!WARNING]
+> 记得修改管理员密码
+> 防止管理员被盗号
+
 > [!TIP]
 > 初次启动`server.js`时,就会生成`uploads`,`data`,`avatars`目录
 
