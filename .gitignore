@@ -1,0 +1,12 @@
+node_modules/
+.npm-cache/
+data/
+uploads/
+avatars/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+config.ini
+.DS_Store
+npm-debug.log*
